@@ -1,0 +1,6 @@
+name = "edge-dynamic-vsl"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "VSL_KV"
+id = "d1b09b552b75432da84a51e60ad3df67" # ID fictício para o namespace KV, que pode ser criado no dashboard da Cloudflare ou CLI
