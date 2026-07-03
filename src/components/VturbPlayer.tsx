@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
 
+// Regex de validação dos IDs da Vturb antes de injetar no DOM
+// vturbVideoId: string hexadecimal de 24 chars (MongoDB ObjectId)
+const VTURB_VIDEO_ID_REGEX = /^[a-f0-9]{24}$/i;
+// vturbAccountId: UUID v4 padrão
+const VTURB_ACCOUNT_ID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface VturbPlayerProps {
   videoId: string;
   accountId: string;
@@ -7,10 +14,21 @@ interface VturbPlayerProps {
 
 export const VturbPlayer: React.FC<VturbPlayerProps> = ({ videoId, accountId }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isValidInput, setIsValidInput] = useState(false);
 
   useEffect(() => {
-    if (!videoId || !accountId) return;
+    // Valida o formato dos IDs antes de qualquer manipulação do DOM
+    // Previne injeção de URLs malformadas ou arbitrárias caso o window.__DYNAMIC_DATA__ seja adulterado
+    const validVideo = VTURB_VIDEO_ID_REGEX.test(videoId);
+    const validAccount = VTURB_ACCOUNT_ID_REGEX.test(accountId);
 
+    if (!validVideo || !validAccount) {
+      console.warn("[VturbPlayer] ID de vídeo ou conta inválido. Player não será carregado.");
+      setIsValidInput(false);
+      return;
+    }
+
+    setIsValidInput(true);
     setIsLoaded(false);
 
     // Identificador único do script
@@ -22,15 +40,22 @@ export const VturbPlayer: React.FC<VturbPlayerProps> = ({ videoId, accountId }) 
       existingScript.remove();
     }
 
+    // Constrói a URL do script com os IDs já validados por regex
+    const scriptSrc = `https://scripts.converteai.net/${accountId}/players/${videoId}/player.js`;
+
     // Criação dinâmica da tag script do player Vturb
     const script = document.createElement("script");
     script.id = scriptId;
     script.type = "text/javascript";
-    script.src = `https://scripts.converteai.net/${accountId}/players/${videoId}/player.js`;
+    script.src = scriptSrc;
     script.async = true;
 
     script.onload = () => {
       setIsLoaded(true);
+    };
+
+    script.onerror = () => {
+      console.warn("[VturbPlayer] Falha ao carregar o script da Vturb.");
     };
 
     // Injeta na cabeça do documento para executar
@@ -45,7 +70,19 @@ export const VturbPlayer: React.FC<VturbPlayerProps> = ({ videoId, accountId }) 
     };
   }, [videoId, accountId]);
 
-  // URL padrão da imagem de capa (Thumbnail) hospedada pela Vturb
+  // ID inválido: renderiza mensagem de erro neutra para o usuário
+  if (!isValidInput) {
+    return (
+      <div className="relative w-full max-w-4xl mx-auto overflow-hidden rounded-2xl border border-red-900/40 bg-slate-900 flex items-center justify-center"
+        style={{ paddingTop: "56.25%" }}>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <p className="text-xs text-slate-500">Vídeo temporariamente indisponível.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // URL de thumbnail — segura pois os IDs já foram validados via regex acima
   const thumbnailUrl = `https://images.converteai.net/${accountId}/players/${videoId}/thumbnail.jpg`;
 
   return (
