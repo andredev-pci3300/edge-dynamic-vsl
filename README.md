@@ -27,7 +27,7 @@ A tecnologia chave é a API **`HTMLRewriter`** da Cloudflare, que atua em tempo 
 
 ## 2. O Problema de Negócio Resolvido
 
-No mercado de Direct Response (Marketing Digital), testar múltiplos ângulos de vendas é o fator crítico para encontrar o "funil vencedor". O fluxo tradicional exige que o desenvolvedor duplique repositórios ou crie dezenas de arquivos estáticos apenas para mudar a headline, a subheadline e o ID do vídeo do player (VSL).
+No mercado de DR, testar múltiplos ângulos de vendas é o fator crítico para encontrar o "funil vencedor". O fluxo tradicional exige que o desenvolvedor duplique repositórios ou crie dezenas de arquivos estáticos apenas para mudar a headline, a subheadline e o ID do vídeo do player (VSL).
 
 Com o **Edge Dynamic VSL**, a manutenção é 100% centralizada:
 *   Apenas **um único repositório** e deploy ativo.
